@@ -1,0 +1,5 @@
+board: crowpanel_70
+chip: esp32s3
+version: 1.0.0
+description: "Elecrow CrowPanel 7.0-inch ESP32 HMI (V2.2 schematic)"
+manufacturer: Elecrow

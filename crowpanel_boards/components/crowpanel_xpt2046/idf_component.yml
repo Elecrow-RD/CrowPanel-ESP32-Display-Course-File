@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: XPT2046 SPI touch adapter for CrowPanel boards
+dependencies:
+  atanisoft/esp_lcd_touch_xpt2046:
+    version: "^1.0.6"
+    require: public

@@ -1,0 +1,46 @@
+peripherals:
+  - name: spi_lcd
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        mosi_io_num: 13
+        miso_io_num: 12
+        sclk_io_num: 14
+        max_transfer_sz: 19200
+  - name: spi_sdcard
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI3_HOST
+        mosi_io_num: 23
+        miso_io_num: 19
+        sclk_io_num: 18
+  - name: i2c_expansion
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 22
+        scl: 21
+  - name: gpio_backlight
+    type: gpio
+    config:
+      pin: 27
+      mode: GPIO_MODE_OUTPUT
+      default_level: 0
+  - name: dac_audio
+    type: dac
+    role: continuous
+    init_skip: true
+    config:
+      chan_mask: DAC_CHANNEL_MASK_CH1
+      freq_hz: 16000
+      desc_num: 8
+      buf_size: 2048
+      offset: 0
+      clk_src: DAC_DIGI_CLK_SRC_APLL
+      chan_mode: DAC_CHANNEL_MODE_SIMUL
