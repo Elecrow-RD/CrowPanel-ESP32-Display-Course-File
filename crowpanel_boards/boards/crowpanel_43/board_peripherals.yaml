@@ -1,0 +1,37 @@
+peripherals:
+  - name: spi_sdcard
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        mosi_io_num: 11
+        miso_io_num: 13
+        sclk_io_num: 12
+  - name: i2c_expansion
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 37
+        scl: 38
+  - name: i2s_audio_out
+    type: i2s
+    role: master
+    format: std-out
+    config:
+      port: 0
+      sample_rate_hz: 48000
+      data_bit_width: 16
+      slot_mode: I2S_SLOT_MODE_STEREO
+      pins:
+        bclk: 35
+        ws: 19
+        dout: 20
+  - name: gpio_backlight
+    type: gpio
+    config:
+      pin: 2
+      mode: GPIO_MODE_OUTPUT
+      default_level: 0

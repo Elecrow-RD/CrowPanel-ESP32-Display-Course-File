@@ -1,0 +1,80 @@
+devices:
+  - name: lcd_touch
+    type: custom
+    chip: xpt2046
+    dependencies:
+      crowpanel_xpt2046:
+        path: "${BOARD_PATH}/../../components/crowpanel_xpt2046"
+        require: public
+    config:
+      cs_gpio_num: 0
+      int_gpio_num: 36
+      x_max: 480
+      y_max: 272
+    peripherals:
+      - name: spi_sdcard
+
+  - name: display_lcd
+    type: display_lcd
+    sub_type: rgb
+    chip: generic_rgb
+    config:
+      rgb_panel_config:
+        data_width: 16
+        hsync_gpio_num: 39
+        vsync_gpio_num: 41
+        de_gpio_num: 40
+        pclk_gpio_num: 42
+        # RGB565, least-significant blue bit first.
+        data_gpio_nums: [8, 3, 46, 9, 1, 5, 6, 7, 15, 16, 4, 45, 48, 47, 21, 14]
+        timings:
+          pclk_hz: 8000000
+          h_res: 480
+          v_res: 272
+          hsync_pulse_width: 4
+          hsync_front_porch: 8
+          hsync_back_porch: 43
+          vsync_pulse_width: 4
+          vsync_front_porch: 8
+          vsync_back_porch: 12
+          flags:
+            hsync_idle_low: true
+            vsync_idle_low: true
+            pclk_active_neg: false
+        flags:
+          fb_in_psram: true
+
+  - name: lcd_backlight
+    type: gpio_ctrl
+    depends_on: display_lcd
+    config:
+      active_level: 1
+      default_level: 0
+      init_level: 1
+    peripherals:
+      - gpio_name: gpio_backlight
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+      sub_config:
+        cs_gpio_num: 10
+    peripherals:
+      - spi_name: spi_sdcard
+
+  # The NS4168 takes I2S directly and has no I2C control interface.
+  - name: audio_dac
+    type: audio_codec
+    chip: internal
+    config:
+      adc_enabled: false
+      dac_enabled: true
+      sys_cfg:
+        no_mclk: true
+    peripherals:
+      - i2s_name: i2s_audio_out

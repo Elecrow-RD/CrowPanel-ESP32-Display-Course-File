@@ -1,0 +1,65 @@
+devices:
+  # Set up touch CS before the LCD sends commands on the shared bus.
+  - name: lcd_touch
+    type: custom
+    chip: xpt2046
+    dependencies:
+      crowpanel_xpt2046:
+        path: "${BOARD_PATH}/../../components/crowpanel_xpt2046"
+        require: public
+    config:
+      cs_gpio_num: 33
+      int_gpio_num: 36
+      x_max: 240
+      y_max: 320
+    peripherals:
+      - name: spi_lcd
+
+  - name: display_lcd
+    type: display_lcd
+    sub_type: spi
+    chip: ili9341
+    dependencies:
+      espressif/esp_lcd_ili9341: "^2.1.0"
+    config:
+      x_max: 240
+      y_max: 320
+      need_reset: true
+      io_spi_config:
+        cs_gpio_num: 15
+        dc_gpio_num: 2
+        spi_mode: 0
+        pclk_hz: 15999999
+        trans_queue_depth: 1
+        lcd_cmd_bits: 8
+        lcd_param_bits: 8
+      lcd_panel_config:
+        reset_gpio_num: -1
+        rgb_ele_order: LCD_RGB_ELEMENT_ORDER_BGR
+        data_endian: LCD_RGB_DATA_ENDIAN_BIG
+        bits_per_pixel: 16
+    peripherals:
+      - spi_name: spi_lcd
+
+  - name: lcd_backlight
+    type: gpio_ctrl
+    depends_on: display_lcd
+    config:
+      active_level: 1
+      default_level: 0
+      init_level: 1
+    peripherals:
+      - gpio_name: gpio_backlight
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+      sub_config:
+        cs_gpio_num: 5
+    peripherals:
+      - spi_name: spi_sdcard

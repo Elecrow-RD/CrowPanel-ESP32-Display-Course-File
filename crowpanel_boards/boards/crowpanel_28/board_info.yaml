@@ -1,0 +1,5 @@
+board: crowpanel_28
+chip: esp32
+version: 1.0.0
+description: "Elecrow CrowPanel 2.8-inch ESP32 HMI (V2.1 schematic)"
+manufacturer: Elecrow

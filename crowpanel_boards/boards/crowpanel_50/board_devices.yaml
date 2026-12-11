@@ -1,0 +1,98 @@
+devices:
+  - name: gpio_expander
+    type: gpio_expander
+    # Power-on input inversion on IO4-IO7 leaves the GT911 pins IO0 and IO1 unaffected.
+    chip: pca9557
+    dependencies:
+      espressif/esp_io_expander_tca9554: "~2.0.3"
+    config:
+      max_pins: 8
+    peripherals:
+      - i2c_name: i2c_touch
+        i2c_addr: [0x30]
+
+  - name: display_lcd
+    type: display_lcd
+    sub_type: rgb
+    chip: generic_rgb
+    config:
+      rgb_panel_config:
+        data_width: 16
+        hsync_gpio_num: 39
+        vsync_gpio_num: 41
+        de_gpio_num: 40
+        pclk_gpio_num: 0
+        # RGB565, least-significant blue bit first.
+        data_gpio_nums: [8, 3, 46, 9, 1, 5, 6, 7, 15, 16, 4, 45, 48, 47, 21, 14]
+        timings:
+          pclk_hz: 12000000
+          h_res: 800
+          v_res: 480
+          hsync_pulse_width: 4
+          hsync_front_porch: 8
+          hsync_back_porch: 43
+          vsync_pulse_width: 4
+          vsync_front_porch: 8
+          vsync_back_porch: 12
+          flags:
+            hsync_idle_low: true
+            vsync_idle_low: true
+            pclk_active_neg: false
+        flags:
+          fb_in_psram: true
+
+  - name: lcd_touch
+    type: lcd_touch
+    sub_type: i2c
+    chip: gt911
+    depends_on: gpio_expander
+    dependencies:
+      espressif/esp_lcd_touch_gt911: "^1.2.2"
+    config:
+      io_i2c_config:
+        lcd_cmd_bits: 16
+        scl_speed_hz: 400000
+      touch_config:
+        x_max: 800
+        y_max: 480
+        # PCA9557 sequences reset and INT before address probing. Use polling.
+        rst_gpio_num: -1
+        int_gpio_num: -1
+    peripherals:
+      - i2c_name: i2c_touch
+        i2c_addr: [0xBA, 0x28]
+
+  - name: lcd_backlight
+    type: gpio_ctrl
+    depends_on: display_lcd
+    config:
+      active_level: 1
+      default_level: 0
+      init_level: 1
+    peripherals:
+      - gpio_name: gpio_backlight
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+      sub_config:
+        cs_gpio_num: 10
+    peripherals:
+      - spi_name: spi_sdcard
+
+  # The NS4168 takes I2S directly and has no I2C control interface.
+  - name: audio_dac
+    type: audio_codec
+    chip: internal
+    config:
+      adc_enabled: false
+      dac_enabled: true
+      sys_cfg:
+        no_mclk: true
+    peripherals:
+      - i2s_name: i2s_audio_out
